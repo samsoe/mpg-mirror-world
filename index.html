@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MPG Ranch 4D Mirror World and ecological knowledge web unifying Mavic 3M ODM imagery, Zentra weather and soil probes, GridVeg plots, Emlid GCPs, and multi-year trail cameras."
+    />
+    <title>MPG Ranch Mirror World — 4D Ecological Field Instrument</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1312'/%3E%3Cpath d='M5 23L13 10l5 8 3-4 6 9H5z' fill='%234fb286'/%3E%3Ccircle cx='22' cy='9' r='2.5' fill='%23d99b43'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Full-bleed 3D Terrain Canvas -->
+      <div id="map" class="map-canvas" role="application" aria-label="MPG Ranch 3D Terrain Map"></div>
+
+      <!-- Top-Left Brand & Camera Preset Strip -->
+      <header id="top-bar" class="top-bar">
+        <div class="brand-block">
+          <button
+            id="toggle-rail"
+            class="icon-btn rail-toggle-btn"
+            type="button"
+            aria-label="Toggle Knowledge Web rail"
+            aria-expanded="true"
+            title="Collapse Knowledge Web rail"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 3.5H13.5M2.5 8H10.5M2.5 12.5H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="brand-text">
+            <h1 class="brand-title">MPG Ranch Mirror World</h1>
+            <p class="brand-subtitle mono">Bitterroot 975 m → Mt. Baldy 1,860 m</p>
+          </div>
+        </div>
+
+        <div class="top-divider" aria-hidden="true"></div>
+
+        <nav id="camera-presets" class="camera-presets" aria-label="Camera views">
+          <button class="pill-btn is-active" type="button" data-camera="baldy-overview" id="cam-baldy-overview">
+            Baldy Overview
+          </button>
+          <button class="pill-btn" type="button" data-camera="river-floodplain" id="cam-river-floodplain">
+            River Floodplain
+          </button>
+          <button class="pill-btn" type="button" data-camera="south-draw" id="cam-south-draw">
+            South Draw
+          </button>
+          <button class="pill-btn" type="button" data-camera="upper-ridge" id="cam-upper-ridge">
+            Upper Ridge
+          </button>
+          <button class="pill-btn" type="button" data-camera="upland-gcps" id="cam-upland-gcps">
+            Upland GCPs
+          </button>
+        </nav>
+
+        <div class="top-divider" aria-hidden="true"></div>
+
+        <button
+          id="toggle-terrain"
+          class="pill-btn terrain-pill is-active"
+          type="button"
+          aria-pressed="true"
+          title="Toggle 3D elevation relief"
+        >
+          <span class="status-dot dot-sage" aria-hidden="true"></span>
+          3D Terrain
+        </button>
+      </header>
+
+      <!-- AOI Active Drawing Banner -->
+      <div id="aoi-draw-banner" class="aoi-draw-banner is-hidden" role="status" aria-live="polite">
+        <span class="status-dot dot-glacial" aria-hidden="true"></span>
+        <span>Drag a box across any slope or draw to query all datasets</span>
+        <button id="btn-cancel-aoi" class="banner-cancel-btn" type="button">Esc to cancel</button>
+      </div>
+
+      <!-- Left Floating Knowledge Web Rail (316px, collapsible) -->
+      <aside id="knowledge-rail" class="knowledge-rail" aria-label="Knowledge Web controls">
+        <div class="rail-scroll">
+          <!-- Section 1: ODM Drone Imagery -->
+          <section class="rail-section" aria-labelledby="heading-odm">
+            <div class="section-header">
+              <div class="section-heading-group">
+                <h2 id="heading-odm" class="section-title">ODM Drone Imagery</h2>
+                <span class="micro-badge mono">Mavic 3M</span>
+              </div>
+              <label class="switch" for="toggle-odm">
+                <input id="toggle-odm" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div id="odm-controls" class="section-body">
+              <div id="odm-band-group" class="segmented-control" role="radiogroup" aria-label="Spectral product">
+                <button class="seg-btn" type="button" data-band="rgb" id="band-rgb" aria-pressed="false">RGB</button>
+                <button class="seg-btn" type="button" data-band="ndvi" id="band-ndvi" aria-pressed="false">NDVI</button>
+                <button class="seg-btn is-active" type="button" data-band="ndre" id="band-ndre" aria-pressed="true">NDRE</button>
+                <button class="seg-btn" type="button" data-band="chm" id="band-chm" aria-pressed="false">CHM</button>
+              </div>
+
+              <p id="odm-band-caption" class="band-caption">
+                NDRE Red Edge flags early plant stress before NDVI drops.
+              </p>
+
+              <div id="odm-legend" class="spectral-legend" aria-hidden="false">
+                <div id="odm-legend-bar" class="legend-gradient legend-ndre"></div>
+                <div class="legend-ticks mono">
+                  <span id="odm-legend-min">0.05 Stress</span>
+                  <span id="odm-legend-mid">0.32 Mid</span>
+                  <span id="odm-legend-max">0.68 Vigorous</span>
+                </div>
+              </div>
+
+              <div class="control-field">
+                <div class="field-label-row">
+                  <label class="field-label" for="odm-flight-select">Flight Epoch</label>
+                  <span id="odm-geodetic-tag" class="geodetic-tag mono">GCP · EPSG:32612 / NAVD88</span>
+                </div>
+                <select id="odm-flight-select" class="select-input">
+                  <option value="mpg-2025-05-snowmelt">2025-05 Snowmelt</option>
+                  <option value="mpg-2024-08-summer">2024-08 Summer</option>
+                  <option value="mpg-2023-06-spring">2023-06 Spring</option>
+                </select>
+              </div>
+
+              <div class="control-field">
+                <div class="field-label-row">
+                  <label class="field-label" for="odm-opacity-slider">Overlay Opacity</label>
+                  <span id="odm-opacity-value" class="mono value-readout">74%</span>
+                </div>
+                <input
+                  id="odm-opacity-slider"
+                  class="range-input"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="74"
+                />
+              </div>
+            </div>
+          </section>
+
+          <hr class="hairline" />
+
+          <!-- Section 2: Ranch Knowledge Layers -->
+          <section class="rail-section" aria-labelledby="heading-layers">
+            <div class="section-header">
+              <h2 id="heading-layers" class="section-title">Ranch Knowledge Layers</h2>
+              <span id="data-source-tag" class="micro-badge mono">Live</span>
+            </div>
+
+            <div class="layer-list">
+              <!-- Layer 1: Trail Cameras -->
+              <div class="layer-item" data-layer-group="trail-cams">
+                <div class="layer-row">
+                  <label class="layer-label" for="toggle-trail-cams">
+                    <span class="swatch swatch-ochre" aria-hidden="true"></span>
+                    <span class="layer-name">Trail Cameras</span>
+                    <span id="count-trail-cams" class="count-pill mono">12</span>
+                  </label>
+                  <label class="switch" for="toggle-trail-cams">
+                    <input id="toggle-trail-cams" type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div id="species-filter-group" class="filter-pills" role="group" aria-label="Species filter">
+                  <button class="filter-pill is-active" type="button" data-species="all" id="species-all">All</button>
+                  <button class="filter-pill" type="button" data-species="elk" id="species-elk">Elk</button>
+                  <button class="filter-pill" type="button" data-species="deer" id="species-deer">Deer</button>
+                  <button class="filter-pill" type="button" data-species="bear" id="species-bear">Bear</button>
+                  <button class="filter-pill" type="button" data-species="predator" id="species-predator">Predator</button>
+                </div>
+              </div>
+
+              <!-- Layer 2: Zentra Weather & Soil -->
+              <div class="layer-item" data-layer-group="weather">
+                <div class="layer-row">
+                  <label class="layer-label" for="toggle-weather">
+                    <span class="swatch swatch-glacial" aria-hidden="true"></span>
+                    <span class="layer-name">Zentra Weather &amp; Soil</span>
+                    <span id="count-weather" class="count-pill mono">8</span>
+                  </label>
+                  <label class="switch" for="toggle-weather">
+                    <input id="toggle-weather" type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div id="weather-metric-group" class="filter-pills" role="group" aria-label="Zentra metric">
+                  <button class="filter-pill" type="button" data-metric="temp" id="metric-temp">Temp</button>
+                  <button class="filter-pill is-active" type="button" data-metric="soilVwc" id="metric-soil">Soil VWC</button>
+                  <button class="filter-pill" type="button" data-metric="wind" id="metric-wind">Wind</button>
+                  <button class="filter-pill" type="button" data-metric="precip" id="metric-precip">Precip</button>
+                </div>
+                <div id="soil-probe-note" class="honest-note">
+                  <span class="probe-legend-inline">
+                    <span class="dot-solid-cyan" aria-hidden="true"></span>
+                    <span class="dot-hollow-cyan" aria-hidden="true"></span>
+                  </span>
+                  <span id="soil-probe-note-text">3/8 direct soil probes · 5 weather-only proxies</span>
+                </div>
+              </div>
+
+              <!-- Layer 3: GridVeg Plots -->
+              <div class="layer-item" data-layer-group="plots">
+                <div class="layer-row">
+                  <label class="layer-label" for="toggle-plots">
+                    <span class="swatch swatch-sage" aria-hidden="true"></span>
+                    <span class="layer-name">GridVeg Plots</span>
+                    <span id="count-plots" class="count-pill mono">8</span>
+                  </label>
+                  <label class="switch" for="toggle-plots">
+                    <input id="toggle-plots" type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div id="treatment-filter-group" class="filter-pills" role="group" aria-label="Treatment filter">
+                  <button class="filter-pill is-active" type="button" data-treatment="all" id="treat-all">All</button>
+                  <button class="filter-pill" type="button" data-treatment="restored" id="treat-restored">Restored</button>
+                  <button class="filter-pill" type="button" data-treatment="control" id="treat-control">Control</button>
+                  <button class="filter-pill" type="button" data-treatment="invasive" id="treat-invasive">Invasive</button>
+                  <button class="filter-pill" type="button" data-treatment="exclosure" id="treat-exclosure">Exclosure</button>
+                </div>
+              </div>
+
+              <!-- Layer 4: Emlid Annual GCPs -->
+              <div class="layer-item" data-layer-group="gcps">
+                <div class="layer-row">
+                  <label class="layer-label" for="toggle-gcps">
+                    <span class="swatch swatch-gcp" aria-hidden="true"></span>
+                    <span class="layer-name">Emlid Annual GCPs</span>
+                    <span id="count-gcps" class="count-pill mono">12</span>
+                  </label>
+                  <label class="switch" for="toggle-gcps">
+                    <input id="toggle-gcps" type="checkbox" checked />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Layer 5: H3 Knowledge Grid -->
+              <div class="layer-item" data-layer-group="h3">
+                <div class="layer-row">
+                  <label class="layer-label" for="toggle-h3">
+                    <span class="swatch swatch-hex" aria-hidden="true"></span>
+                    <span class="layer-name">H3 Knowledge Grid</span>
+                    <span id="count-h3" class="count-pill mono">Res 9</span>
+                  </label>
+                  <label class="switch" for="toggle-h3">
+                    <input id="toggle-h3" type="checkbox" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+                <div id="h3-metric-group" class="filter-pills is-dimmed" role="group" aria-label="H3 coloring metric">
+                  <button class="filter-pill is-active" type="button" data-h3metric="detections" id="h3-detections">Detections</button>
+                  <button class="filter-pill" type="button" data-h3metric="ndre" id="h3-ndre">Mean NDRE</button>
+                  <button class="filter-pill" type="button" data-h3metric="soil" id="h3-soil">Soil VWC</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <hr class="hairline" />
+
+          <!-- Section 3: Research Workbench Action -->
+          <section class="rail-section workbench-section" aria-label="Research workbench">
+            <div class="workbench-actions">
+              <button id="btn-draw-aoi" class="primary-action-btn" type="button">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="1.5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 2" />
+                  <circle cx="2.25" cy="2.25" r="1.4" fill="currentColor" />
+                  <circle cx="13.75" cy="13.75" r="1.4" fill="currentColor" />
+                </svg>
+                <span id="btn-draw-aoi-label">Draw Query Area</span>
+              </button>
+              <button id="btn-clear-aoi" class="ghost-action-btn is-hidden" type="button" title="Clear AOI box">
+                Clear
+              </button>
+            </div>
+            <p class="workbench-hint">
+              Drag over any draw or ridge to aggregate wildlife, soil, vegetation &amp; spectral data, or click ground to sample pixels.
+            </p>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Floating Inspector / Research Export Drawer (Hidden by Default) -->
+      <aside
+        id="inspector-drawer"
+        class="inspector-drawer is-hidden"
+        aria-label="Feature inspector and research export"
+        aria-hidden="true"
+      >
+        <div class="inspector-header">
+          <div class="inspector-title-group">
+            <span id="inspector-kicker" class="inspector-kicker mono">INSPECTOR</span>
+            <h2 id="inspector-title" class="inspector-title">Selection</h2>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn" type="button" aria-label="Close inspector">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div id="inspector-content" class="inspector-content"></div>
+      </aside>
+
+      <!-- Bottom Floating Time & Telemetry Bar -->
+      <footer id="bottom-bar" class="bottom-bar" aria-label="Time filter and telemetry">
+        <div class="time-window">
+          <div class="time-meta">
+            <span class="time-label">Trail Cam Years</span>
+            <span id="year-range-label" class="mono year-range-pill">2019–2026</span>
+          </div>
+          <div class="dual-range-wrap" aria-label="Year range filter">
+            <div class="dual-range-track">
+              <div id="year-range-fill" class="dual-range-fill"></div>
+            </div>
+            <input
+              id="year-start-slider"
+              class="dual-range-input"
+              type="range"
+              min="2019"
+              max="2026"
+              step="1"
+              value="2019"
+              aria-label="Start year"
+            />
+            <input
+              id="year-end-slider"
+              class="dual-range-input"
+              type="range"
+              min="2019"
+              max="2026"
+              step="1"
+              value="2026"
+              aria-label="End year"
+            />
+            <div class="year-ticks mono" aria-hidden="true">
+              <span>2019</span>
+              <span>2021</span>
+              <span>2023</span>
+              <span>2026</span>
+            </div>
+          </div>
+          <span id="total-detections-label" class="detections-summary mono">— detections</span>
+        </div>
+
+        <div class="bottom-divider" aria-hidden="true"></div>
+
+        <div id="telemetry-readout" class="telemetry-readout mono">
+          <span id="cursor-coords" class="telemetry-cell">46.7050° N, 114.0220° W</span>
+          <span class="telemetry-sep" aria-hidden="true">·</span>
+          <span id="cursor-elev" class="telemetry-cell">Elev — m</span>
+          <span class="telemetry-sep" aria-hidden="true">·</span>
+          <span id="spectral-readout" class="telemetry-cell telemetry-spectral">NDRE · click terrain to sample</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "mpg-ranch-twin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lean 4D Mirror World & Knowledge Web for MPG Ranch (Western Montana)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "h3-js": "^4.4.0",
+    "maplibre-gl": "^5.1.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
