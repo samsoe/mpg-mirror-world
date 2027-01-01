@@ -1,4 +1,5 @@
 import { createInputLayer, smoothTowards } from './explore/input.js';
+import { shouldMoveCamera, STOP_SPEED_MPS } from './flyMotion.js';
 
 const DEFAULT_CLEARANCE_M = 2;
 const DEFAULT_SPEED = 4;
@@ -23,17 +24,6 @@ export function readCameraPose(map) {
   };
 }
 
-function applyPose(map, pose) {
-  const options = map.calculateCameraOptionsFromCameraLngLatAltRotation(
-    [pose.lng, pose.lat],
-    pose.altitude,
-    pose.bearing,
-    pose.pitch,
-    0
-  );
-  map.jumpTo(options);
-}
-
 function terrainFloor(map, pose, clearanceM) {
   let highest = Number.isFinite(pose.terrainElev) ? pose.terrainElev : -Infinity;
   const bearingRad = (pose.bearing * Math.PI) / 180;
@@ -47,14 +37,23 @@ function terrainFloor(map, pose, clearanceM) {
   return highest + clearanceM;
 }
 
-export function clampCameraAboveTerrain(map, clearanceM = DEFAULT_CLEARANCE_M) {
+function raiseCameraToFloor(map, clearanceM) {
   if (!map.getTerrain()) return readCameraPose(map);
-  const pose = readCameraPose(map);
+  let pose = readCameraPose(map);
   const floor = terrainFloor(map, pose, clearanceM);
   if (!Number.isFinite(floor) || pose.altitude >= floor) return pose;
-  pose.altitude = floor;
-  applyPose(map, pose);
-  return readCameraPose(map);
+  let zoom = map.getZoom();
+  for (let step = 0; step < 12 && pose.altitude < floor; step += 1) {
+    zoom = Math.max(map.getMinZoom(), zoom - 0.2);
+    map.jumpTo({ zoom });
+    pose = readCameraPose(map);
+    if (zoom <= map.getMinZoom()) break;
+  }
+  return pose;
+}
+
+export function clampCameraAboveTerrain(map, clearanceM = DEFAULT_CLEARANCE_M) {
+  return raiseCameraToFloor(map, clearanceM);
 }
 
 export function createMapFly(map, canvas, options = {}) {
@@ -74,40 +73,60 @@ export function createMapFly(map, canvas, options = {}) {
     return flySpeed;
   }
 
+  function stopMotion() {
+    vx = 0;
+    vy = 0;
+    vz = 0;
+  }
+
   function tick(now) {
     if (!enabled) return;
     const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
     lastTime = now;
     const actions = input.sample();
-    const pose = readCameraPose(map);
     const boost = actions.speed ? 2.2 : 1;
     const speed = (18 + flySpeed * 16) * boost;
-    const bearingRad = (pose.bearing * Math.PI) / 180;
+    const bearing = map.getBearing();
+    const bearingRad = (bearing * Math.PI) / 180;
     const wishX = (Math.sin(bearingRad) * actions.moveY + Math.cos(bearingRad) * actions.moveX) * speed;
     const wishY = (Math.cos(bearingRad) * actions.moveY - Math.sin(bearingRad) * actions.moveX) * speed;
-    vx = smoothTowards(vx, wishX, dt, 7);
-    vy = smoothTowards(vy, wishY, dt, 7);
+    vx = smoothTowards(vx, wishX, dt, 18);
+    vy = smoothTowards(vy, wishY, dt, 18);
     const climb = (actions.climb - actions.descend) * speed * 0.55;
-    vz = smoothTowards(vz, climb, dt, 6);
+    vz = smoothTowards(vz, climb, dt, 18);
 
-    pose.bearing = (pose.bearing + actions.lookX * 42 * dt + 360) % 360;
-    pose.pitch = Math.max(0, Math.min(map.getMaxPitch(), pose.pitch + actions.lookY * 32 * dt));
-
-    const metersPerDegLon = 111320 * Math.cos((pose.lat * Math.PI) / 180);
-    pose.lng += (vx * dt) / metersPerDegLon;
-    pose.lat += (vy * dt) / 110540;
-    pose.altitude += vz * dt;
-
-    const floor = terrainFloor(map, pose, clearanceM);
-    if (Number.isFinite(floor)) {
-      pose.altitude = Math.max(pose.altitude, floor);
+    if (!shouldMoveCamera(actions, { vx, vy, vz })) {
+      stopMotion();
+      frame = requestAnimationFrame(tick);
+      return;
     }
-    applyPose(map, pose);
+
+    if (Math.abs(vx) < STOP_SPEED_MPS) vx = 0;
+    if (Math.abs(vy) < STOP_SPEED_MPS) vy = 0;
+    if (Math.abs(vz) < STOP_SPEED_MPS) vz = 0;
+
+    const center = map.getCenter();
+    const metersPerDegLon = 111320 * Math.cos((center.lat * Math.PI) / 180);
+    const nextBearing = (bearing + actions.lookX * 42 * dt + 360) % 360;
+    const nextPitch = Math.max(0, Math.min(map.getMaxPitch(), map.getPitch() + actions.lookY * 32 * dt));
+    const nextZoom = Math.max(
+      map.getMinZoom(),
+      Math.min(map.getMaxZoom(), map.getZoom() - vz * dt * 0.045)
+    );
+    map.jumpTo({
+      center: [center.lng + (vx * dt) / metersPerDegLon, center.lat + (vy * dt) / 110540],
+      bearing: nextBearing,
+      pitch: nextPitch,
+      zoom: nextZoom,
+    });
+    raiseCameraToFloor(map, clearanceM);
     frame = requestAnimationFrame(tick);
   }
 
   function setEnabled(next) {
     enabled = Boolean(next);
+    stopMotion();
+    input.reset();
     if (enabled) {
       lastTime = performance.now();
       cancelAnimationFrame(frame);
@@ -115,9 +134,9 @@ export function createMapFly(map, canvas, options = {}) {
     } else {
       cancelAnimationFrame(frame);
       frame = 0;
-      vx = 0;
-      vy = 0;
-      vz = 0;
+      if (document.pointerLockElement === canvas && document.exitPointerLock) {
+        document.exitPointerLock();
+      }
     }
     canvas.style.cursor = enabled ? 'grab' : '';
     return enabled;
@@ -150,4 +169,3 @@ export function createMapFly(map, canvas, options = {}) {
     },
   };
 }
-

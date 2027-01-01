@@ -56,7 +56,9 @@ export function createInputLayer(target, { lookSensitivity = 0.0022 } = {}) {
     keys.delete(event.code);
   }
   function onMouseMove(event) {
-    if (!mouse.looking && document.pointerLockElement !== target) return;
+    const locked = document.pointerLockElement === target;
+    const dragging = mouse.looking && (event.buttons & 1) === 1;
+    if (!locked && !dragging) return;
     mouse.dx += event.movementX || 0;
     mouse.dy += event.movementY || 0;
   }
@@ -67,6 +69,14 @@ export function createInputLayer(target, { lookSensitivity = 0.0022 } = {}) {
   }
   function onMouseUp() {
     mouse.looking = false;
+    mouse.dx = 0;
+    mouse.dy = 0;
+  }
+  function onBlur() {
+    keys.clear();
+    mouse.looking = false;
+    mouse.dx = 0;
+    mouse.dy = 0;
   }
   function onTouchStart(event) {
     for (const t of event.changedTouches) {
@@ -116,6 +126,7 @@ export function createInputLayer(target, { lookSensitivity = 0.0022 } = {}) {
   target.addEventListener('mousemove', onMouseMove);
   target.addEventListener('mousedown', onMouseDown);
   window.addEventListener('mouseup', onMouseUp);
+  window.addEventListener('blur', onBlur);
   target.addEventListener('touchstart', onTouchStart, { passive: true });
   target.addEventListener('touchmove', onTouchMove, { passive: false });
   target.addEventListener('touchend', onTouchEnd);
@@ -184,9 +195,22 @@ export function createInputLayer(target, { lookSensitivity = 0.0022 } = {}) {
       Object.assign(actions, next);
       return actions;
     },
+    reset() {
+      keys.clear();
+      mouse.looking = false;
+      mouse.dx = 0;
+      mouse.dy = 0;
+      touch.stickId = null;
+      touch.lookId = null;
+      touch.moveX = 0;
+      touch.moveY = 0;
+      touch.lookX = 0;
+      touch.lookY = 0;
+    },
     dispose() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
       target.removeEventListener('mousemove', onMouseMove);
       target.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);

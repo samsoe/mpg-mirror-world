@@ -120,6 +120,7 @@ const el = {
   inspectorContent: document.getElementById('inspector-content'),
   btnCloseInspector: document.getElementById('btn-close-inspector'),
 
+  timeWindow: document.getElementById('time-window'),
   yearStartSlider: document.getElementById('year-start-slider'),
   yearEndSlider: document.getElementById('year-end-slider'),
   yearRangeFill: document.getElementById('year-range-fill'),
@@ -570,6 +571,10 @@ el.flySpeed.addEventListener('input', () => {
 });
 
 window.addEventListener('keydown', (event) => {
+  if (event.code === 'Escape' && mapFly.isEnabled()) {
+    setFlyEnabled(false);
+    return;
+  }
   if (event.code === 'KeyF' && !event.repeat) {
     setFlyEnabled(!mapFly.isEnabled());
   }
@@ -620,6 +625,9 @@ function bindLayerSwitch(inputEl, groupKey, subGroupEl = null) {
     mapController.setKnowledgeLayerVisibility(groupKey, visible);
     if (subGroupEl) {
       subGroupEl.classList.toggle('is-dimmed', !visible);
+    }
+    if (groupKey === 'trail-cams') {
+      el.timeWindow.classList.toggle('is-hidden', !visible);
     }
   });
 }
