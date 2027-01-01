@@ -2,6 +2,8 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 export const RANCH_BOUNDS = [-114.065, 46.674, -113.984, 46.736];
+export const TERRARIUM_TILE_URL =
+  'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
 export const CAMERA_PRESETS = {
   'baldy-overview': {
@@ -118,7 +120,7 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
       },
       'terrain-dem': {
         type: 'raster-dem',
-        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        tiles: [TERRARIUM_TILE_URL],
         encoding: 'terrarium',
         tileSize: 256,
         maxzoom: 15,

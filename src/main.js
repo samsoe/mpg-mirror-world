@@ -1,5 +1,6 @@
 import './styles.css';
 import { createRanchMap } from './map.js';
+import { createExploreView } from './explore/view.js';
 import { createAoiDrawer } from './aoiDraw.js';
 import {
   BAND_META,
@@ -68,6 +69,8 @@ const el = {
   knowledgeRail: document.getElementById('knowledge-rail'),
   cameraPresets: document.getElementById('camera-presets'),
   toggleTerrain: document.getElementById('toggle-terrain'),
+  btnExplore: document.getElementById('btn-explore'),
+  exploreRoot: document.getElementById('explore-root'),
   aoiDrawBanner: document.getElementById('aoi-draw-banner'),
   btnCancelAoi: document.getElementById('btn-cancel-aoi'),
 
@@ -549,6 +552,28 @@ el.toggleTerrain.addEventListener('click', () => {
   el.toggleTerrain.setAttribute('aria-pressed', String(state.terrainEnabled));
   mapController.setTerrainEnabled(state.terrainEnabled);
 });
+
+const exploreView = createExploreView(el.exploreRoot);
+
+async function openExplore() {
+  document.getElementById('app').classList.add('is-exploring');
+  await exploreView.open();
+}
+
+function closeExplore() {
+  exploreView.close();
+  document.getElementById('app').classList.remove('is-exploring');
+}
+
+el.btnExplore.addEventListener('click', () => {
+  openExplore();
+});
+
+window.addEventListener('mirror-world-close-explore', closeExplore);
+
+if (new URLSearchParams(window.location.search).get('explore') === '1') {
+  openExplore();
+}
 
 // ODM Controls
 el.toggleOdm.addEventListener('change', () => {

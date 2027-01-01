@@ -73,6 +73,15 @@ body {
   background: var(--bg-obsidian);
 }
 
+.app-shell.is-exploring .map-canvas,
+.app-shell.is-exploring .top-bar,
+.app-shell.is-exploring .knowledge-rail,
+.app-shell.is-exploring .inspector-drawer,
+.app-shell.is-exploring .bottom-bar,
+.app-shell.is-exploring .aoi-draw-banner {
+  visibility: hidden;
+}
+
 .map-canvas.is-drawing-aoi,
 .map-canvas.is-drawing-aoi .maplibregl-canvas-container,
 .map-canvas.is-drawing-aoi .maplibregl-canvas {
