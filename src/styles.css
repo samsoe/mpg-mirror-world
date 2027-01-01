@@ -73,15 +73,6 @@ body {
   background: var(--bg-obsidian);
 }
 
-.app-shell.is-exploring .map-canvas,
-.app-shell.is-exploring .top-bar,
-.app-shell.is-exploring .knowledge-rail,
-.app-shell.is-exploring .inspector-drawer,
-.app-shell.is-exploring .bottom-bar,
-.app-shell.is-exploring .aoi-draw-banner {
-  visibility: hidden;
-}
-
 .map-canvas.is-drawing-aoi,
 .map-canvas.is-drawing-aoi .maplibregl-canvas-container,
 .map-canvas.is-drawing-aoi .maplibregl-canvas {
@@ -295,7 +286,7 @@ body {
   pointer-events: none;
 }
 
-/* Left Floating Knowledge Web Rail */
+/* Left Floating Layers rail */
 .knowledge-rail {
   position: absolute;
   top: 66px;
@@ -1398,6 +1389,30 @@ body {
 .maplibregl-ctrl-bottom-right {
   bottom: 66px !important;
   right: 12px !important;
+}
+
+.fly-controls {
+  position: absolute;
+  right: 56px;
+  bottom: 78px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-float);
+}
+
+.fly-speed-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.fly-speed-input {
+  width: 88px;
 }
 
 .maplibregl-ctrl-top-right {

@@ -1,6 +1,6 @@
 import './styles.css';
 import { createRanchMap } from './map.js';
-import { createExploreView } from './explore/view.js';
+import { createMapFly } from './mapFly.js';
 import { createAoiDrawer } from './aoiDraw.js';
 import {
   BAND_META,
@@ -32,10 +32,10 @@ const state = {
   odmVisible: true,
   odmOpacity: 0.74,
   terrainEnabled: true,
-  railCollapsed: false,
+  railCollapsed: true,
 
   layers: {
-    'trail-cams': true,
+    'trail-cams': false,
     weather: true,
     plots: true,
     gcps: true,
@@ -69,8 +69,8 @@ const el = {
   knowledgeRail: document.getElementById('knowledge-rail'),
   cameraPresets: document.getElementById('camera-presets'),
   toggleTerrain: document.getElementById('toggle-terrain'),
-  btnExplore: document.getElementById('btn-explore'),
-  exploreRoot: document.getElementById('explore-root'),
+  btnFly: document.getElementById('btn-fly'),
+  flySpeed: document.getElementById('fly-speed'),
   aoiDrawBanner: document.getElementById('aoi-draw-banner'),
   btnCancelAoi: document.getElementById('btn-cancel-aoi'),
 
@@ -553,27 +553,33 @@ el.toggleTerrain.addEventListener('click', () => {
   mapController.setTerrainEnabled(state.terrainEnabled);
 });
 
-const exploreView = createExploreView(el.exploreRoot);
+const mapFly = createMapFly(mapController.map, mapController.map.getCanvas());
 
-async function openExplore() {
-  document.getElementById('app').classList.add('is-exploring');
-  await exploreView.open();
+function setFlyEnabled(enabled) {
+  const on = mapFly.setEnabled(enabled);
+  el.btnFly.classList.toggle('is-active', on);
+  el.btnFly.setAttribute('aria-pressed', String(on));
 }
 
-function closeExplore() {
-  exploreView.close();
-  document.getElementById('app').classList.remove('is-exploring');
-}
-
-el.btnExplore.addEventListener('click', () => {
-  openExplore();
+el.btnFly.addEventListener('click', () => {
+  setFlyEnabled(!mapFly.isEnabled());
 });
 
-window.addEventListener('mirror-world-close-explore', closeExplore);
+el.flySpeed.addEventListener('input', () => {
+  mapFly.setSpeed(el.flySpeed.value);
+});
 
-if (new URLSearchParams(window.location.search).get('explore') === '1') {
-  openExplore();
-}
+window.addEventListener('keydown', (event) => {
+  if (event.code === 'KeyF' && !event.repeat) {
+    setFlyEnabled(!mapFly.isEnabled());
+  }
+});
+
+window.__MIRROR_WORLD_MAP__ = {
+  map: mapController.map,
+  fly: mapFly,
+  trees: mapController.treeLayer,
+};
 
 // ODM Controls
 el.toggleOdm.addEventListener('change', () => {
