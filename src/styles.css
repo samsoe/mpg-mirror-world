@@ -1259,6 +1259,10 @@ body {
   flex: 1;
 }
 
+.time-window.is-hidden {
+  display: none;
+}
+
 .time-meta {
   display: flex;
   align-items: center;
