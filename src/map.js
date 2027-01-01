@@ -1,5 +1,6 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { createTreeLayer, DEFAULT_TREE_COUNT } from './mapTrees.js';
 
 export const RANCH_BOUNDS = [-114.065, 46.674, -113.984, 46.736];
 export const TERRARIUM_TILE_URL =
@@ -315,6 +316,9 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
         id: 'trail-cams-circle',
         type: 'circle',
         source: 'trail-cameras',
+        layout: {
+          visibility: 'none',
+        },
         paint: {
           'circle-radius': [
             'interpolate',
@@ -366,9 +370,9 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
     zoom: initialCamera.zoom,
     pitch: initialCamera.pitch,
     bearing: initialCamera.bearing,
-    maxPitch: 75,
+    maxPitch: 85,
     minZoom: 10.5,
-    maxZoom: 18.5,
+    maxZoom: 22,
     antialias: true,
     attributionControl: false,
   });
@@ -409,8 +413,29 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
     return null;
   }
 
+  const treeLayer = createTreeLayer(map, {
+    count: Number(initialOptions?.treeCount) || DEFAULT_TREE_COUNT,
+  });
+
   map.on('load', () => {
     isStyleReady = true;
+    if (!map.getLayer('ranch-trees')) {
+      map.addLayer(treeLayer);
+    }
+    const placeTreesWhenReady = () => {
+      const placed = treeLayer.place();
+      if (!placed) {
+        map.once('idle', placeTreesWhenReady);
+      }
+    };
+    placeTreesWhenReady();
+    const refineTrees = () => {
+      if (map.getZoom() >= 15 && treeLayer.placedZoom < 15) {
+        treeLayer.place(true);
+      }
+    };
+    map.on('zoomend', refineTrees);
+    map.on('idle', refineTrees);
     if (typeof callbacks.onLoad === 'function') {
       callbacks.onLoad();
     }
@@ -492,6 +517,7 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
 
   return {
     map,
+    treeLayer,
 
     flyToPreset(presetKey) {
       const preset = CAMERA_PRESETS[presetKey];
