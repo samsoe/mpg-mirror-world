@@ -1,4 +1,4 @@
-# MPG Ranch Mirror World (`mpg-ranch-twin`)
+# MPG Ranch Mirror World (`mpg-mirror-world`)
 
 A lean, purpose-built **4D Mirror World & Knowledge Web** for **MPG Ranch** (Western Montana, climbing ~885 m from the Bitterroot River to Mount Baldy).
 
@@ -7,8 +7,8 @@ Built from first principles with **~15 clean files and 2 runtime dependencies** 
 ## Quick Start (Runs in 10 Seconds)
 
 ```bash
-git clone https://github.com/samsoe/mpg-ranch-twin.git
-cd mpg-ranch-twin
+git clone https://github.com/samsoe/mpg-mirror-world.git
+cd mpg-mirror-world
 npm install
 npm run dev
 ```
@@ -36,3 +36,7 @@ Copy `.env.example` to `.env` and set your server-side `MPG_BIGQUERY_*` and `MPG
 - `npm run dev` — start local 3D app + private API proxy
 - `npm test` — run server & spatial query tests (`node --test`)
 - `npm run build` — production Vite bundle
+
+## Naming
+- **Mirror World** is this project: the explorable 3D copy of the whole ranch where data layers come together. Use "Mirror World" in docs and UI, and `mirror-world` or `mirror_world` in code and file names.
+- A **digital twin** is only a specific working model of one real thing, kept current with that thing's data. Use "twin" only for that.
