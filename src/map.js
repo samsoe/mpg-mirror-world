@@ -7,8 +7,8 @@ export const TERRARIUM_TILE_URL =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
 export const CAMERA_PRESETS = {
-  'baldy-overview': {
-    label: 'Baldy Overview',
+  'ranch-overview': {
+    label: 'Ranch Overview',
     center: [-114.022, 46.705],
     zoom: 12.6,
     pitch: 56,
@@ -105,7 +105,7 @@ export function createRanchMap(containerId, initialOptions, callbacks = {}) {
     h3Metric = 'detections',
   } = initialOptions || {};
 
-  const initialCamera = CAMERA_PRESETS['baldy-overview'];
+  const initialCamera = CAMERA_PRESETS['ranch-overview'];
 
   const style = {
     version: 8,
