@@ -8,9 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/*.test.mjs",
-    "smoke": "node test/explore-smoke.mjs",
-    "measure": "node test/explore-measure.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "h3-js": "^4.4.0",
