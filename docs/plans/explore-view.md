@@ -74,3 +74,9 @@ Tree instance count, with that terrain setting:
 | 3,200 | 1,667 ms | 3.30 ms |
 
 Pick: **800 trees**. That count keeps a 16.7 ms median. 1,800 drops toward 30 fps, and 3,200 stalls.
+
+## Revision, Jan 1 2027
+
+The separate Explore view is gone. The MapLibre 3D terrain map is now the world, because it streams finer tiles as the camera zooms and already looks right with 3D Terrain on. The camera can pitch up to 85°, fly with keyboard, mouse, touch, or a gamepad, and stays clamped above the terrain. Three.js trees moved into a custom layer inside that map, sharing its WebGL context, so splats can later use the same layer at the closest zoom. The left rail is renamed Layers, starts collapsed, and Trail Cameras starts off.
+
+Close-range frame time on the production build stayed at a 16.7 ms median for 800, 1,600, and 3,200 trees, so the map layer uses 3,200. A 2 m clearance above the terrain under the camera and along the look-ahead was the lowest tested value that never clipped in the test flights.
