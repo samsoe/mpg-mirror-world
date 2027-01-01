@@ -50,3 +50,27 @@ The repo holds only code. Real drone data, splats and datasets load at runtime f
 
 ## Out of scope
 No private data, drone files, Cloud Storage, BigQuery, coordinates beyond what the app already has, or camera or telemetry locations. No splats yet. No edits to `.github/workflows/`, secrets, repo settings, or deploy config. No changes to the existing data API, H3 code, or MapLibre view beyond adding the way to reach Explore. Add no data sources beyond the Terrarium tiles. Use only the npm packages this needs: `three` at runtime, plus a headless-browser devDependency for the smoke test if the repo lacks one.
+
+## Measurements
+
+Headless Chrome, WebGL2 fallback, 1280×720. Frame interval is the time between animation frames after a warmup. Triangle counts are the visible terrain mesh.
+
+Terrain chunks and mesh resolution:
+
+| Chunks | Segments | Triangles | Median frame interval | Mean CPU frame time |
+| --- | --- | --- | --- | --- |
+| 4 | 24 | 14,976 | 16.7 ms | 0.70 ms |
+| 6 | 32 | 35,328 | 16.7 ms | 0.90 ms |
+| 8 | 48 | 91,008 | 16.7 ms (mean 134 ms) | 2.69 ms |
+
+Pick: **6 chunks, 32 segments**. It holds the same 16.7 ms median as the coarse mesh, with more terrain detail, and avoids the hitching seen at 8 / 48.
+
+Tree instance count, with that terrain setting:
+
+| Trees | Median frame interval | Mean CPU frame time |
+| --- | --- | --- |
+| 800 | 16.7 ms | 0.90 ms |
+| 1,800 | 33.3 ms | 0.81 ms |
+| 3,200 | 1,667 ms | 3.30 ms |
+
+Pick: **800 trees**. That count keeps a 16.7 ms median. 1,800 drops toward 30 fps, and 3,200 stalls.
