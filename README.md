@@ -31,6 +31,10 @@ Open the local URL printed in your terminal (default `http://127.0.0.1:5173`).
 
 Copy `.env.example` to `.env` and set your server-side `MPG_BIGQUERY_*` and `MPG_TITILER_*` variables. All credentials stay strictly server-side inside `server/`.
 
+## Plans
+
+- [Explore view plan](docs/plans/explore-view.md)
+
 ## Scripts
 
 - `npm run dev` — start local 3D app + private API proxy
